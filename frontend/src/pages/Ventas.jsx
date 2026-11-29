@@ -1434,11 +1434,13 @@ function Ventas() {
 
     const [registrandoVenta, setRegistrandoVenta] =
         useState(false);
+    const solicitudVentaRef = useRef(null);
+    const registroEnCursoRef = useRef(false);
 
 
     async function registrarVenta() {
 
-        if (carrito.length === 0) {
+        if (registroEnCursoRef.current || carrito.length === 0) {
 
             return;
 
@@ -1582,10 +1584,11 @@ function Ventas() {
 
         try {
 
+            registroEnCursoRef.current = true;
             setRegistrandoVenta(true);
 
 
-            const venta = await crearVentaApi({
+            const datosVenta = {
 
                 turnoCajaId: turnoActivo.id,
 
@@ -1614,7 +1617,22 @@ function Ventas() {
                     precioUnitario: item.precio,
                 })),
 
-            });
+            };
+
+            // Un reintento con los mismos datos conserva la clave de la operación.
+            const contenido = JSON.stringify(datosVenta);
+            if (solicitudVentaRef.current?.contenido !== contenido) {
+                solicitudVentaRef.current = {
+                    contenido,
+                    clave: crypto.randomUUID(),
+                };
+            }
+
+            const venta = await crearVentaApi(
+                datosVenta,
+                solicitudVentaRef.current.clave,
+            );
+            solicitudVentaRef.current = null;
 
             const pagoEfectivo = (venta?.pagos || []).find(
                 (pago) => pago.metodo === "EFECTIVO"
@@ -1706,6 +1724,7 @@ function Ventas() {
 
         } finally {
 
+            registroEnCursoRef.current = false;
             setRegistrandoVenta(false);
 
         }

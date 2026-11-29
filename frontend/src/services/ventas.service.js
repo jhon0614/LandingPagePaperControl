@@ -3,12 +3,15 @@ import { apiFetch } from "./api";
 /* =====================================================
    REGISTRAR VENTAS DEL VENDEDOR
 ===================================================== */
-export async function registrarVenta(venta) {
+export async function registrarVenta(venta, claveIdempotencia = crypto.randomUUID()) {
 
     const respuesta = await apiFetch(
         "/api/ventas",
         {
             method: "POST",
+            headers: {
+                "Idempotency-Key": claveIdempotencia,
+            },
 
             body: JSON.stringify(venta),
         }
@@ -100,9 +103,12 @@ export async function obtenerHistorialVentas(filtros = {}) {
    CREAR VENTA
 ===================================================== */
 
-export async function crearVenta(datos) {
+export async function crearVenta(datos, claveIdempotencia = crypto.randomUUID()) {
   const respuesta = await apiFetch("/api/ventas", {
     method: "POST",
+    headers: {
+      "Idempotency-Key": claveIdempotencia,
+    },
     body: JSON.stringify(datos),
   });
 

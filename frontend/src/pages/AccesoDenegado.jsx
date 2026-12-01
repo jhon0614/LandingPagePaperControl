@@ -1,8 +1,25 @@
 import { Link } from "react-router-dom";
 import Logo from "../components/Logo";
+import { obtenerToken } from "../services/api";
 import "../styles/AuthLayout.css";
 
+const PANELES_POR_ROL = {
+    ADMINISTRADOR: "/admin",
+    VENDEDOR: "/vendedor",
+    DUENO: "/dueno",
+};
+
 function AccesoDenegado() {
+    let usuario = null;
+
+    try {
+        usuario = JSON.parse(localStorage.getItem("usuario"));
+    } catch {
+        // Sin datos válidos, ofrecer el acceso al sistema.
+    }
+
+    const panel = obtenerToken() && PANELES_POR_ROL[usuario?.rol];
+
     return (
         <main className="auth-page">
         <section className="auth-card">
@@ -30,9 +47,9 @@ function AccesoDenegado() {
 
             </div>
 
-            <Link to="/">
+            <Link to={panel || "/login"} replace>
             <button className="auth-button">
-                Volver al inicio
+                {panel ? "Volver a mi panel" : "Iniciar sesión"}
             </button>
             </Link>
 
